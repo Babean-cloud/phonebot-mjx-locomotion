@@ -16,8 +16,8 @@ The authors published the hardware design but not the training code. This reposi
 |---|---|
 | **Sim model from CAD** | Official assembly → Onshape → URDF (13 revolute joints J01–J13) → MJCF. Mass budget 1.722 kg vs 1.8 kg in the paper. Collision pairs cut from 186 to 2 for training, later 16 leg–leg pairs added back. |
 | **Servo model** | Paper Sec. IV-A / Table IV for the Dynamixel XL430: PD → speed-dependent asymmetric torque clamp, back-drive stiffening ρ, per-episode offset, load-dependent encoder backlash, randomized parameters. |
-| **Speed** | ~370k env steps/s on a laptop RTX 4060 (8 GB, WSL2). 100 M steps ≈ 95 min, so one experiment fits in one night. |
-| **Sagittal mirroring** | Mirror-augmented PPO (paper Sec. IV-C) by patching Brax's PPO loss. Joint sign map *measured* by a kinematic + dynamic test, not copied. Gait symmetry error drops from a median of 3.4° to 0.9°. |
+| **Speed** | ~370k env steps/s (2048 envs) on a laptop RTX 4060 (8 GB, WSL2); ~180k once leg–leg contacts are added (v2+). A full 100 M-step run takes ~95 min including compilation and periodic evaluation, so one experiment fits in one night. |
+| **Sagittal mirroring** | Mirror-augmented PPO (paper Sec. IV-C) by patching Brax's PPO loss. Joint sign map *measured* by a kinematic + dynamic test, not copied. Mirror RMSE of the gait: median 3.4° over four non-mirrored seeds/variants → 0.9° (v2, mirrored, with leg contacts). |
 | **Push robustness** | 7 policy versions, 2–3 seeds where it matters. Falls under random 0.6 m/s pushes: **84 % → 28 %**. |
 | **Physics limit** | A capture-point (LIPM) measurement shows the remaining failure, a 0.6 m/s push toward the stance foot, is at the robot's zero-step capture limit, not a reward-design problem. |
 
@@ -36,7 +36,7 @@ What each version changed, and what it taught (full numbers in the [development 
 |---|---|---|
 | v0 | Walking env: Berkeley Humanoid joystick template + paper's servo model, observations (actor 52 / critic 120 dims) and rewards | Learns to walk; collapses beyond the trained push range (0.4 m/s) |
 | v1 | Pushes up to 1.0 m/s, CoM-centred home pose | 73 % falls at 0.6 m/s, yet the same config with **only the seed changed** gives 37 %. Lesson: compare methods with ≥ 2 seeds |
-| mirror1–3 | Mirror-augmented PPO | 1st diverged (NaN), 2nd silently clipped every mirrored sample, 3rd, with the paper's old-log-prob rule, worked: symmetry 3.6° → 0.48° |
+| mirror1–3 | Mirror-augmented PPO | 1st diverged (NaN), 2nd silently clipped every mirrored sample, 3rd, with the paper's old-log-prob rule, worked: symmetry 3.6° (v1) → 0.48°, partly thanks to legs passing through each other (see v2) |
 | v2 | Manual testing showed legs passing through each other → added 16 leg–leg contacts | Showed mirror3's good push score (30 %) relied on interpenetration; honest baseline 68 % |
 | v3 | Relaxed gait clock and a 0.7 s grace window after pushes | Forward pushes fully learned; random 0.6 m/s falls 29–40 % |
 | v4 | Policy controls its own gait frequency (14th action) | Uses it sensibly (speeds up to ~1.4× after a push), but no robustness gain |
@@ -104,4 +104,4 @@ Code: [MIT](LICENSE). Robot design files (`urdf/`, `meshes/`, `mjcf/*.xml`): CC 
 - Environment template: Berkeley Humanoid joystick task in [MuJoCo Playground](https://github.com/google-deepmind/mujoco_playground). PPO: [Brax](https://github.com/google/brax).
 - Developed with AI coding assistance (Claude). Experiment design, analysis and decisions are my own.
 
-Huang Kexiang · MTD (Robotics & Automation), SUTD
+Built by Babean-cloud.
