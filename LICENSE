@@ -2,13 +2,6 @@ MIT License
 
 Copyright (c) 2026 Huang Kexiang
 
-This license covers the original code in this repository. It does NOT cover:
-  * the robot design assets in urdf/, meshes/ and the generated mjcf/*.xml
-    models, which are derived from the PhoneBot design and remain under
-    CC BY-NC 4.0 (see NOTICE.md);
-  * training/brax_ppo_mirror.py, a modified copy of Brax code under the
-    Apache License 2.0 (see the header of that file and NOTICE.md).
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

@@ -12,7 +12,7 @@ The authors published the hardware design but not the training code. This reposi
 
 ## Highlights
 
-| | |
+| What | Result |
 |---|---|
 | **Sim model from CAD** | Official assembly → Onshape → URDF (13 revolute joints J01–J13) → MJCF. Mass budget 1.722 kg vs 1.8 kg in the paper. Collision pairs cut from 186 to 2 for training, later 16 leg–leg pairs added back. |
 | **Servo model** | Paper Sec. IV-A / Table IV for the Dynamixel XL430: PD → speed-dependent asymmetric torque clamp, back-drive stiffening ρ, per-episode offset, load-dependent encoder backlash, randomized parameters. |
@@ -93,6 +93,10 @@ The viewer has velocity sliders and push buttons; Ctrl + right-drag pushes the r
 - [x] Simulation model, servo model, walking, mirror PPO, push-recovery study
 - [ ] Single-joint test bench: compare the simulated XL430 step response with a real servo
 - [ ] Assemble the robot (all parts printed) and deploy a policy on hardware
+
+## License
+
+Code: [MIT](LICENSE). Robot design files (`urdf/`, `meshes/`, `mjcf/*.xml`): CC BY-NC 4.0 from the PhoneBot authors. `training/brax_ppo_mirror.py`: Apache-2.0. Details in [NOTICE.md](NOTICE.md).
 
 ## Credits
 

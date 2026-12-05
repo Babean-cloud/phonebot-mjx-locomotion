@@ -2,6 +2,8 @@
 
 This is an **unofficial** reimplementation. It is not affiliated with or endorsed by the PhoneBot authors or UCLA RoMeLa.
 
+The MIT [LICENSE](LICENSE) covers the original code in this repository only. It does **not** cover the robot design files (CC BY-NC 4.0) or `training/brax_ppo_mirror.py` (Apache-2.0), described below.
+
 ## PhoneBot design (CC BY-NC 4.0)
 
 - Source: PhoneBot by Ruochen Hou, Quanyou Wang, Daniel Koh and Dennis W. Hong (UCLA RoMeLa), <https://phonebot.dev>. Paper: *PhoneBot: A Low-Cost Open Humanoid Robot Platform Reusing Smartphones*, arXiv:2610.08737.
