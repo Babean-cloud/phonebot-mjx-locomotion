@@ -1,0 +1,28 @@
+# Third-party documents: link to them instead of re-hosting
+docs/*.pdf
+cad/
+
+# Raw simulation recordings (compressed picks live in media/)
+notes/videos/
+
+# Personal / machine-specific helpers
+*.cmd
+notes/PhoneBot_Training_Handoff_2026-11-24.md
+
+# Python and training artefacts
+__pycache__/
+*.pyc
+checkpoints/
+*.ckpt
+wandb/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Raw logs from the deprecated standing stage
+notes/logs/

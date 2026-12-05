@@ -1,0 +1,331 @@
+<mujoco model="phonebot_stand">
+  <!-- Virtual standing baseline. Estimated masses, unmeasured sole friction and  tuned PD gains. Torque cap is a test assumption, not the identified XL430 model. -->
+  <compiler angle="radian" />
+  <option gravity="0 0 -9.81" timestep=".002" integrator="implicitfast" cone="pyramidal" />
+  <worldbody>
+    <body name="root" pos="0 0 0.2957508706083424" quat="1 0 0 0">
+      <freejoint name="floating_base" />
+      <inertial mass="0.2205029253211798" pos="-1.779494229836096e-09 -0.007431049094904022 -0.01891526077071257" fullinertia="7.134114332492434e-05 0.0005919259604862501 0.0005883215411826058 9.718268090898362e-12 1.140522023340956e-12 -8.497981042223273e-07" />
+      <body name="hipbracket_1" pos="-0.0525 -0.006 -0.003" quat="9.381839456752817e-07 9.381873916903301e-07 0.7071080798588512 0.7071054825106139">
+        <inertial mass="0.03910282034786594" pos="0.009564067370489451 -0.03836395264093462 -0.005929152861789295" fullinertia="4.708066570238995e-05 3.725908706883943e-05 2.922140572324517e-05 -6.039440549860196e-06 -2.218110812946616e-06 -6.01111117231737e-06" />
+        <joint name="J07_left_hip_yaw" range="-1.57079632679 1.57079632679" actuatorfrcrange="-1.4 1.4" axis="0 -1 0" pos="0 0 0" />
+        <body name="none_285" pos="-6.93889e-18 -0.06425 0.03755" quat="1 3.16722500000001e-16 -8.214099999999612e-17 1.2224e-14">
+          <inertial mass="0.0572" pos="0 -0.01200000010430813 -0.01705000051856041" fullinertia="1.715361344837631e-05 1.071861296360427e-05 1.417845049286932e-05 0 0 0" />
+          <joint name="J08_left_hip_roll" range="-1.57079632679 1.57079632679" actuatorfrcrange="-1.4 1.4" pos="0 0 0" axis="0 0 1" />
+          <body name="motorconnection_3" pos="0.0143 -0.028 -0.013" quat="9.381839456086127e-07 0.7071080798588512 -9.381873917569988e-07 0.7071054825106139">
+            <inertial mass="0.01632185801577989" pos="-0.01627069187001573 -0.01573981877455717 -0.01430473982284591" fullinertia="6.862075274473533e-06 5.171489210466456e-06 5.604803328393267e-06 -5.884886759752632e-08 -1.08714936379083e-09 -2.004641504142355e-11" />
+            <body name="none_309" pos="-0.03035 0.004 -0.0001" quat="1 3.490265e-15 -1.750335e-15 1.387780000000061e-16">
+              <inertial mass="0.0572" pos="-0.011 -0.02000000010430813 -0.013749999833107" fullinertia="1.828045293702528e-05 1.184545245225324e-05 1.417845049286932e-05 0 0 0" />
+              <body name="upperleglink" pos="-0.011 -0.008 0.0048" quat="0.4999981633974483 0.5000018366025516 -0.4999999999966269 0.4999999999966269">
+                <inertial mass="0.08955164581908451" pos="-0.01927142245194634 0.01054955136083001 -0.06524980429357632" fullinertia="6.222294559519141e-05 6.13042364363663e-05 3.50132051328153e-05 3.867645281062453e-08 -4.089794474576984e-07 6.933388039164477e-06" />
+                <joint name="J09_left_hip_pitch" range="-2.14675497995 1.57079632679" actuatorfrcrange="-1.4 1.4" axis="1 -0 -0" pos="0 0 0" />
+                <body name="lowerleglink" pos="-1.65666e-16 3.46945e-17 -0.0775" quat="1.760384697849545e-12 1.326794896676365e-06 0.9999999999982396 1.326794896676365e-06">
+                  <inertial mass="0.02344898004947371" pos="0.01887779486124085 -0.005492488946406113 0.03473586328083406" fullinertia="1.498976502587447e-05 2.152274156320708e-05 1.069611249659034e-05 1.583954612713171e-08 1.386282660560603e-09 -1.491713146941101e-07" />
+                  <joint name="J10_left_knee_pitch" range="-1.57079632679 1.57079632679" actuatorfrcrange="-1.4 1.4" axis="1 0 0" pos="0 0 0" />
+                  <body name="none_258" pos="-1.52656e-16 -3.46945e-18 0.07049999999999999" quat="0.499998163397454 -0.4999999999966211 -0.5000018366025573 0.4999999999966211">
+                    <inertial mass="0.0572" pos="0 -0.01200000010430813 -0.01854999983310699" fullinertia="1.828045293702528e-05 1.184545245225324e-05 1.417845049286932e-05 0 0 0" />
+                    <joint name="J11_left_ankle_pitch" range="-1.57079632679 1.57079632679" actuatorfrcrange="-1.4 1.4" pos="0 0 0" axis="0 0 1" />
+                    <body name="motorconnection_2" pos="0.011 0.008 -0.0047" quat="1 -3.492e-15 1.80758e-15 -1.734724999993688e-18">
+                      <inertial mass="0.01632185801577989" pos="0.01407930812998428 -0.01973981891697536 -0.01430473982284518" fullinertia="6.862075285643859e-06 5.171489210466053e-06 5.604803339564003e-06 -5.884893064443905e-08 -1.087149363912305e-09 -2.014598830195526e-11" />
+                      <body name="none_234" pos="0.03035 -0.004 -5e-05" quat="9.381839456086127e-07 0.7071080798588512 -9.381873917569988e-07 0.7071054825106139">
+                        <inertial mass="0.0572" pos="-0.01425 0.01599999989569187 -0.00405000051856041" fullinertia="1.715361344837631e-05 1.071861296360427e-05 1.417845049286932e-05 0 0 0" />
+                        <body name="foot" pos="-0.01425 0.028 0.013" quat="1.326794896677533e-06 2.717936508211804e-16 1.136731393856712e-16 0.9999999999991198">
+                          <inertial mass="0.05891002495126736" pos="-1.174370943905614e-09 -0.02316075526242444 -0.04495793180778336" fullinertia="6.910610464674361e-05 7.707965833278417e-05 2.010373637449828e-05 -2.511940602034955e-12 -8.922526412059259e-12 3.799518911170042e-06" />
+                          <joint name="J12_left_ankle_roll" range="-1.57079632679 1.57079632679" actuatorfrcrange="-1.4 1.4" axis="0 0 -1" pos="0 0 0" />
+                          <geom name="left_sole_col" type="box" pos="-2.173816860333366e-08 -0.02900060306161268 -0.04254997813020567" quat="-0.7071093785225107 0.7071041838310309 2.019631155296183e-06 -3.175058453767912e-06" size="0.03000008055711312 0.0550000408975998 0.003000000000000003" rgba=".27 .63 .94 1" group="1" mass="0" contype="0" conaffinity="0" />
+                        </body>
+                      </body>
+                    </body>
+                    <body name="idlerservobracket_2" pos="-0.011 0.008 -0.0332" quat="9.381839456086127e-07 0.7071080798588512 9.381873917569988e-07 -0.7071054825106139">
+                      <inertial mass="0.007464949771763606" pos="-0.01402397458088751 0.01948160127377625 0.003670825496385935" fullinertia="1.886454226269674e-06 1.290670884902275e-06 3.051085694750361e-06 -1.348409701334831e-09 5.001201395456119e-09 1.184569320815139e-08" />
+                    </body>
+                    <geom name="left_ankle_servo_col" type="box" pos="0.01874980918189446 -0.01200001970203715 -0.01855015638037935" quat="0.5000023463900833 -0.4999949999860985 0.5000026535930046 0.499999999993266" size="0.02045002702958676 0.03750021436768491 0.02325035790081598" rgba=".27 .63 .94 1" group="1" mass="0" contype="0" conaffinity="0" />
+                  </body>
+                  <geom name="left_shin_col" type="box" pos="0.01899999246592279 -0.004499919146718299 0.0352517712105686" quat="5.000005810359803e-06 -0.9999999999870361 8.169933096602598e-07 5.09808754594189e-07" size="0.0230000576647227 0.01550030897346156 0.04624358232076207" rgba=".27 .63 .94 1" group="1" mass="0" contype="0" conaffinity="0" />
+                </body>
+                <geom name="left_thigh_col" type="box" pos="-0.01899999134271254 0.0120000410853781 -0.02930012126879197" quat="5.09800910597491e-07 5.098125442082324e-07 3.673210237281621e-06 0.9999999999929937" size="0.02300004631423056 0.02710027216295777 0.04030009791159737" rgba=".27 .63 .94 1" group="1" mass="0" contype="0" conaffinity="0" />
+              </body>
+              <body name="idlerservobracket_3" pos="-0.022 -1.38778e-17 -0.0284" quat="9.381839456086127e-07 0.7071080798588512 9.381873917569988e-07 -0.7071054825106139">
+                <inertial mass="0.007464949771763606" pos="-0.01402397458088751 0.01948160127377624 0.00367082549638597" fullinertia="1.886454226269675e-06 1.290670884902273e-06 3.051085694750363e-06 -1.348409701335043e-09 5.001201395455474e-09 1.184569320815006e-08" />
+              </body>
+            </body>
+          </body>
+          <geom name="left_hip_servo_col" type="box" pos="0.0004499085199353139 -0.01199996684289206 -0.03560004804355638" quat="9.381839370897065e-07 -9.381874003921019e-07 -0.7071080798588514 -0.7071054825106137" size="0.02045001092914174 0.03750010770199133 0.02325015621604549" rgba=".27 .63 .94 1" group="1" mass="0" contype="0" conaffinity="0" />
+        </body>
+        <geom name="left_hip_bracket_rear_col" type="box" pos="0.004999985175247959 -0.05662499237178737 -0.03477505085690327" quat="9.381839456752817e-07 -9.381873916903301e-07 -0.7071080798588512 -0.7071054825106139" size="0.02000000357625743 0.006775042331940862 0.01862499811192957" rgba=".27 .63 .94 1" group="1" mass="0" contype="0" conaffinity="0" />
+        <geom name="left_hip_bracket_middle_col" type="box" pos="0.0119999825950199 -0.01902741542141387 -1.652033386106525e-07" quat="9.381839456752817e-07 -9.381873916903301e-07 -0.7071080798588512 -0.7071054825106139" size="0.02700005788239248 0.028 0.02302747131159194" rgba=".27 .63 .94 1" group="1" mass="0" contype="0" conaffinity="0" />
+        <geom name="left_hip_bracket_front_col" type="box" pos="0.005000001324944068 -0.05662501630999276 0.03477503380773759" quat="9.381839456752817e-07 -9.381873916903301e-07 -0.7071080798588512 -0.7071054825106139" size="0.02000001879488975 0.006775042331940862 0.01862500959049054" rgba=".27 .63 .94 1" group="1" mass="0" contype="0" conaffinity="0" />
+      </body>
+      <body name="hipbracket" pos="0.0525 -0.006 -0.003" quat="0.7071054825112363 0.7071080798594735 6.090122744498653e-17 -6.090145114809678e-17">
+        <inertial mass="0.03910282034786593" pos="0.009564068964803035 -0.03835163247246957 0.005418486820754606" fullinertia="4.590827934310086e-05 3.600054795961935e-05 2.930755608819994e-05 -6.034831411071065e-06 2.026450543000132e-06 5.478821098587993e-06" />
+        <joint name="J01_right_hip_yaw" range="-1.57079632679 1.57079632679" actuatorfrcrange="-1.4 1.4" axis="0 -1 0" pos="0 0 0" />
+        <body name="none_183" pos="1.8735e-16 -0.06425 -0.03755" quat="1.760892282849544e-12 1.326794896676364e-06 0.9999999999982396 1.326794896676364e-06">
+          <inertial mass="0.0572" pos="0 -0.01200000010430813 -0.01705000051856041" fullinertia="1.715361344837631e-05 1.071861296360427e-05 1.417845049286932e-05 0 0 0" />
+          <joint name="J02_right_hip_roll" range="-1.57079632679 1.57079632679" actuatorfrcrange="-1.4 1.4" pos="0 0 0" axis="0 0 1" />
+          <body name="motorconnection_1" pos="0.0143 -0.028 -0.013" quat="9.381839456086127e-07 0.7071080798588512 -9.381873917569988e-07 0.7071054825106139">
+            <inertial mass="0.01632185801577989" pos="-0.01627069187001571 -0.0157398186982706 -0.01430473982284518" fullinertia="6.862075283786345e-06 5.171489210466058e-06 5.604803337706491e-06 -5.884888038598084e-08 -1.087149363913266e-09 -2.00354546805205e-11" />
+            <body name="none_207" pos="-0.05235 0.004 -0.0285" quat="1.758739642849548e-12 -1.326794896676367e-06 -0.9999999999982396 1.326794896676367e-06">
+              <inertial mass="0.0572" pos="-0.011 -0.02000000010430813 -0.013749999833107" fullinertia="1.828045293702528e-05 1.184545245225324e-05 1.417845049286932e-05 0 0 0" />
+              <body name="upperleglink_1" pos="-0.011 -0.008 0.0048" quat="0.4999981633974483 0.5000018366025516 0.4999999999966269 -0.4999999999966269">
+                <inertial mass="0.08955164581908451" pos="0.01929542727671953 0.01055756565207948 -0.06524980429358165" fullinertia="6.221123598092088e-05 6.127180436224492e-05 3.496906344454769e-05 -5.723934812006194e-08 2.685187585874208e-07 6.88655872877817e-06" />
+                <joint name="J03_right_hip_pitch" range="-1.57079632679 2.14675497995" actuatorfrcrange="-1.4 1.4" axis="-1 -0 -0" pos="0 0 0" />
+                <body name="lowerleglink_1" pos="-9.055260000000001e-16 -1.59595e-16 -0.0775" quat="1.760384697849545e-12 1.326794896676365e-06 0.9999999999982396 1.326794896676365e-06">
+                  <inertial mass="0.02344898004947371" pos="-0.01912220513875912 -0.005492488946406112 0.03473586328083408" fullinertia="1.498976502587444e-05 2.152274156320704e-05 1.069611249659035e-05 1.583954612713007e-08 1.386282660551101e-09 -1.491713146941095e-07" />
+                  <joint name="J04_right_knee_pitch" range="-1.57079632679 1.57079632679" actuatorfrcrange="-1.4 1.4" axis="-1 0 0" pos="0 0 0" />
+                  <body name="none_156" pos="-2.91434e-16 7.63278e-17 0.07049999999999999" quat="0.499998163397451 -0.4999999999966241 0.5000018366025543 -0.4999999999966241">
+                    <inertial mass="0.0572" pos="0 -0.01200000010430813 -0.01854999983310699" fullinertia="1.828045293702528e-05 1.184545245225324e-05 1.417845049286932e-05 0 0 0" />
+                    <joint name="J05_right_ankle_pitch" range="-1.57079632679 1.57079632679" actuatorfrcrange="-1.4 1.4" pos="0 0 0" axis="0 0 1" />
+                    <body name="motorconnection" pos="-0.011 0.008 -0.0333" quat="1.762118297849542e-12 1.326794896676363e-06 -0.9999999999982396 -1.326794896676363e-06">
+                      <inertial mass="0.01632185801577989" pos="0.01407930812998429 -0.01973981891697535 -0.01430473982284518" fullinertia="6.862075285643863e-06 5.171489210466052e-06 5.604803339564006e-06 -5.884893064443986e-08 -1.087149363913035e-09 -2.014598830541619e-11" />
+                      <body name="none_132" pos="0.03035 -0.004 -5e-05" quat="9.381839456086127e-07 0.7071080798588512 -9.381873917569988e-07 0.7071054825106139">
+                        <inertial mass="0.0572" pos="-0.01425 0.01599999989569187 -0.00405000051856041" fullinertia="1.715361344837631e-05 1.071861296360427e-05 1.417845049286932e-05 0 0 0" />
+                        <body name="foot_1" pos="-0.01425 0.028 0.013" quat="1.326794896677533e-06 1.31323104775557e-16 8.326648257619077e-16 0.9999999999991198">
+                          <inertial mass="0.05891002495126736" pos="-1.174370946114994e-09 -0.02316075526242446 -0.04495793180778336" fullinertia="6.910610464674357e-05 7.707965833278417e-05 2.010373637449826e-05 -2.511940598998439e-12 -8.922526417176903e-12 3.799518911170029e-06" />
+                          <joint name="J06_right_ankle_roll" range="-1.57079632679 1.57079632679" actuatorfrcrange="-1.4 1.4" axis="-0 -0 -1" pos="0 0 0" />
+                          <geom name="right_sole_col" type="box" pos="1.437255753884634e-08 -0.02900056158905188 -0.04255002218049173" quat="-0.7071039666206836 0.7071095957249424 1.298666670665752e-06 4.617002304748337e-06" size="0.03000041810116748 0.05500020780642065 0.003000000000000003" rgba=".95 .54 .24 1" group="1" mass="0" contype="0" conaffinity="0" />
+                        </body>
+                      </body>
+                    </body>
+                    <body name="idlerservobracket" pos="0.011 0.008 -0.0048" quat="9.381839456086127e-07 0.7071080798588512 -9.381873917569988e-07 0.7071054825106139">
+                      <inertial mass="0.007464949771763606" pos="-0.01402397458088751 0.01948160127377623 0.003670825496385965" fullinertia="1.886454226269679e-06 1.290670884902273e-06 3.051085694750367e-06 -1.348409701334037e-09 5.00120139545562e-09 1.184569320814526e-08" />
+                    </body>
+                    <geom name="right_ankle_servo_col" type="box" pos="-0.01874988212733183 -0.01200005049189124 -0.01855020892011195" quat="0.5000006634000058 -0.499996990197076 -0.4999980097804524 -0.5000043365901995" size="0.02045004218333489 0.03749991957076276 0.0232502834872645" rgba=".95 .54 .24 1" group="1" mass="0" contype="0" conaffinity="0" />
+                  </body>
+                  <geom name="right_shin_col" type="box" pos="-0.01899999526522987 -0.004499969988330187 0.03525182529956442" quat="-1.326804903825843e-06 -0.9999999999939863 -5.097866702867798e-07 -3.163401350061402e-06" size="0.02300029373919784 0.01550008663826657 0.04624370558345395" rgba=".95 .54 .24 1" group="1" mass="0" contype="0" conaffinity="0" />
+                </body>
+                <geom name="right_thigh_col" type="box" pos="0.01900003616902654 0.0119997913170813 -0.02930001831034934" quat="1.8365857641367e-06 -3.163404194456154e-06 -2.653595603308023e-06 0.9999999999897891" size="0.02300027880846368 0.02710007277394086 0.04030024314103139" rgba=".95 .54 .24 1" group="1" mass="0" contype="0" conaffinity="0" />
+              </body>
+              <body name="idlerservobracket_1" pos="-6.93889e-18 1.38778e-17 2.31759e-15" quat="9.381839456086127e-07 0.7071080798588512 -9.381873917569988e-07 0.7071054825106139">
+                <inertial mass="0.007464949771763606" pos="-0.01402397458088751 0.01948160127377624 0.003670825496386004" fullinertia="1.886454226269674e-06 1.290670884902271e-06 3.051085694750365e-06 -1.348409701333428e-09 5.001201395455821e-09 1.18456932081524e-08" />
+              </body>
+            </body>
+          </body>
+          <geom name="right_hip_servo_col" type="box" pos="-0.0004500881110809008 -0.01200000121977977 -0.0356000419301907" quat="-9.381861466804864e-07 -9.38185190809849e-07 -0.7071045443225997 -0.7071090180421744" size="0.02045001728189676 0.03749998985631484 0.02325023383601346" rgba=".95 .54 .24 1" group="1" mass="0" contype="0" conaffinity="0" />
+        </body>
+        <geom name="right_hip_bracket_rear_col" type="box" pos="0.005000000169922839 -0.05662501631004187 0.03477502043841493" quat="0.7071054825112363 -0.7071080798594735 -6.090122744498653e-17 6.090145114809678e-17" size="0.02000000077784685 0.00677502944505862 0.01862500959049054" rgba=".95 .54 .24 1" group="1" mass="0" contype="0" conaffinity="0" />
+        <geom name="right_hip_bracket_middle_col" type="box" pos="0.01200000015674089 -0.01902741542134742 -1.471105777445039e-07" quat="0.7071054825112363 -0.7071080798594735 -6.090122744498653e-17 6.090145114809678e-17" size="0.02700000156349739 0.028 0.02302747131159194" rgba=".95 .54 .24 1" group="1" mass="0" contype="0" conaffinity="0" />
+        <geom name="right_hip_bracket_front_col" type="box" pos="0.004999999871200015 -0.0566249923717418 -0.03477503845225943" quat="0.7071054825112363 -0.7071080798594735 -6.090122744498653e-17 6.090145114809678e-17" size="0.02000000062299852 0.006775029445058622 0.01862499811192956" rgba=".95 .54 .24 1" group="1" mass="0" contype="0" conaffinity="0" />
+      </body>
+      <body name="part_13" pos="7.30799e-19 9.88098e-19 0.00445" quat="0.4999981633974483 -0.4999999999966269 0.5000018366025516 -0.4999999999966269">
+        <inertial mass="0.007674797053273676" pos="1.776612073837866e-10 0.0008427894705161252 1.251948642135974e-10" fullinertia="1.124656275589625e-06 2.245205322763016e-06 1.12465616438149e-06 4.238524705568494e-15 -1.833448583380178e-15 4.539678414765064e-15" />
+        <body name="5909k76_washer_1" pos="1.71057e-49 -0.00015 2.67862e-20" quat="9.381839456717482e-07 0.7071054825106139 -0.7071080798588512 -9.381873916938635e-07">
+          <inertial mass="0.006996319475638931" pos="0.0005 -7.493065209648354e-19 -1.228197773518735e-18" fullinertia="2.086940469145028e-06 1.044053305912372e-06 1.044053216589365e-06 5.198880075034145e-26 -9.870520073631345e-26 -2.670353710216384e-23" />
+          <body name="torsobase" pos="0.001 -7.88861e-35 6.41057e-19" quat="0.4999981633974483 0.5000018366025516 0.4999999999966269 -0.4999999999966269">
+            <inertial mass="0.511762295668072" pos="-0.0003604981855167638 0.05871218907827145 0.02156829706245863" fullinertia="0.001341584693253253 0.0004679232089535164 0.001454295199972377 1.847935403817316e-05 -5.324416245167179e-06 -0.0002308389730932273" />
+            <joint name="J13_torso_yaw" range="-1.57079632679 1.57079632679" actuatorfrcrange="-1.4 1.4" axis="0 -1 0" pos="0 0 0" />
+            <geom name="torso_base_col" type="box" pos="2.946825660814714e-05 0.01822503377359454 0.0124584994350189" quat="0.7071067811816854 -0.7071067811877797 -3.60485003902955e-07 2.236856341153448e-06" size="0.05300010992209168 0.03300012705059284 0.02177507954616082" rgba=".42 .78 .50 1" group="1" mass="0" contype="0" conaffinity="0" />
+            <geom name="phone_mount_col" type="box" pos="2.930670771196594e-05 0.0702499551911768 0.03900824466909509" quat="0.7071067811816854 -0.7071067811877797 -3.60485003902955e-07 2.236856341153448e-06" size="0.05300001651735382 0.009550262385566484 0.05625017024772996" rgba=".42 .78 .50 1" group="1" mass="0" contype="0" conaffinity="0" />
+            <geom name="phone_col" type="box" pos="2.923070765824019e-05 0.1002800001079332 0.03895850378813095" quat="0.7071067811816854 -0.7071067811877797 -3.60485003902955e-07 2.236856341153448e-06" size="0.03746499866247185 0.004499999806395302 0.08128000050783782" rgba=".42 .78 .50 1" group="1" mass="0" contype="0" conaffinity="0" />
+            <geom name="electronics_col" type="box" pos="-0.0004905029212413998 0.07019999993413996 0.004358510301453968" quat="0.7071067811816854 -0.7071067811877797 -3.60485003902955e-07 2.236856341153448e-06" size="0.04550005770050596 0.02490010838722033 0.002500167109706908" rgba=".42 .78 .50 1" group="1" mass="0" contype="0" conaffinity="0" />
+          </body>
+        </body>
+      </body>
+      <geom name="pelvistop_col" type="box" pos="8.05480890320176e-11 -0.007675038840232268 -0.004100028000205768" quat="1 -0 -0 -0" size="0.06785000445151823 0.03167502320602407 0.00870011672435257" rgba=".65 .70 .74 1" group="1" mass="0" contype="0" conaffinity="0" />
+      <geom name="pelvisbottom_col" type="box" pos="2.28707330851563e-12 -0.01199994020579695 -0.0332000440965585" quat="1 -0 -0 -0" size="0.0678500011563303 0.02735002590582147 0.007000100013055666" rgba=".65 .70 .74 1" group="1" mass="0" contype="0" conaffinity="0" />
+    </body>
+    <geom name="floor" type="plane" size=".51 .51 .02" pos="0 0 0" rgba=".20 .24 .30 1" contype="0" conaffinity="0" />
+  </worldbody>
+  <contact>
+    <pair geom1="left_hip_bracket_rear_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="left_hip_bracket_rear_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="left_hip_bracket_rear_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="left_hip_bracket_rear_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="left_hip_bracket_rear_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="left_hip_bracket_rear_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="left_hip_bracket_rear_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="left_hip_bracket_rear_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="left_hip_servo_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="left_hip_servo_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="left_hip_servo_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="left_hip_servo_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="left_hip_servo_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="left_hip_servo_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="left_hip_servo_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="left_hip_servo_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="left_thigh_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="left_thigh_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="left_thigh_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="left_thigh_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="left_thigh_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="left_thigh_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="left_thigh_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="left_thigh_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="left_shin_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="left_shin_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="left_shin_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="left_shin_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="left_shin_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="left_shin_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="left_shin_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="left_shin_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="left_ankle_servo_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="left_ankle_servo_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="left_ankle_servo_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="left_ankle_servo_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="left_ankle_servo_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="left_ankle_servo_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="left_ankle_servo_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="left_ankle_servo_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="left_sole_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="left_sole_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="left_sole_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="left_sole_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="left_sole_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="left_sole_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="left_sole_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="left_sole_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="left_hip_bracket_rear_col" geom2="left_thigh_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="left_thigh_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="left_thigh_col" condim="1" />
+    <pair geom1="left_hip_bracket_rear_col" geom2="left_shin_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="left_shin_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="left_shin_col" condim="1" />
+    <pair geom1="left_hip_bracket_rear_col" geom2="left_ankle_servo_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="left_ankle_servo_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="left_ankle_servo_col" condim="1" />
+    <pair geom1="left_hip_bracket_rear_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="left_hip_bracket_middle_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="left_hip_bracket_front_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="left_hip_servo_col" geom2="left_shin_col" condim="1" />
+    <pair geom1="left_hip_servo_col" geom2="left_ankle_servo_col" condim="1" />
+    <pair geom1="left_hip_servo_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="left_thigh_col" geom2="left_ankle_servo_col" condim="1" />
+    <pair geom1="left_thigh_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="left_shin_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="pelvistop_col" geom2="left_hip_servo_col" condim="1" />
+    <pair geom1="pelvistop_col" geom2="left_thigh_col" condim="1" />
+    <pair geom1="pelvistop_col" geom2="left_shin_col" condim="1" />
+    <pair geom1="pelvistop_col" geom2="left_ankle_servo_col" condim="1" />
+    <pair geom1="pelvistop_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="pelvisbottom_col" geom2="left_hip_servo_col" condim="1" />
+    <pair geom1="pelvisbottom_col" geom2="left_thigh_col" condim="1" />
+    <pair geom1="pelvisbottom_col" geom2="left_shin_col" condim="1" />
+    <pair geom1="pelvisbottom_col" geom2="left_ankle_servo_col" condim="1" />
+    <pair geom1="pelvisbottom_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="left_hip_bracket_rear_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="left_hip_bracket_middle_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="left_hip_bracket_front_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="left_hip_servo_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="left_thigh_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="left_shin_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="left_ankle_servo_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="left_hip_bracket_rear_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="left_hip_bracket_middle_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="left_hip_bracket_front_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="left_hip_servo_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="left_thigh_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="left_shin_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="left_ankle_servo_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="phone_col" geom2="left_hip_bracket_rear_col" condim="1" />
+    <pair geom1="phone_col" geom2="left_hip_bracket_middle_col" condim="1" />
+    <pair geom1="phone_col" geom2="left_hip_bracket_front_col" condim="1" />
+    <pair geom1="phone_col" geom2="left_hip_servo_col" condim="1" />
+    <pair geom1="phone_col" geom2="left_thigh_col" condim="1" />
+    <pair geom1="phone_col" geom2="left_shin_col" condim="1" />
+    <pair geom1="phone_col" geom2="left_ankle_servo_col" condim="1" />
+    <pair geom1="phone_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="electronics_col" geom2="left_hip_bracket_rear_col" condim="1" />
+    <pair geom1="electronics_col" geom2="left_hip_bracket_middle_col" condim="1" />
+    <pair geom1="electronics_col" geom2="left_hip_bracket_front_col" condim="1" />
+    <pair geom1="electronics_col" geom2="left_hip_servo_col" condim="1" />
+    <pair geom1="electronics_col" geom2="left_thigh_col" condim="1" />
+    <pair geom1="electronics_col" geom2="left_shin_col" condim="1" />
+    <pair geom1="electronics_col" geom2="left_ankle_servo_col" condim="1" />
+    <pair geom1="electronics_col" geom2="left_sole_col" condim="1" />
+    <pair geom1="right_hip_bracket_rear_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="right_hip_bracket_middle_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="right_hip_bracket_front_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="right_hip_bracket_rear_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="right_hip_bracket_middle_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="right_hip_bracket_front_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="right_hip_bracket_rear_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="right_hip_bracket_middle_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="right_hip_bracket_front_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="right_hip_bracket_rear_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="right_hip_bracket_middle_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="right_hip_bracket_front_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="right_hip_servo_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="right_hip_servo_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="right_hip_servo_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="right_thigh_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="right_thigh_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="right_shin_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="pelvistop_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="pelvistop_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="pelvistop_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="pelvistop_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="pelvistop_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="pelvisbottom_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="pelvisbottom_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="pelvisbottom_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="pelvisbottom_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="pelvisbottom_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="torso_base_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="phone_mount_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="phone_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="phone_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="phone_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="phone_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="phone_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="phone_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="phone_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="phone_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="electronics_col" geom2="right_hip_bracket_rear_col" condim="1" />
+    <pair geom1="electronics_col" geom2="right_hip_bracket_middle_col" condim="1" />
+    <pair geom1="electronics_col" geom2="right_hip_bracket_front_col" condim="1" />
+    <pair geom1="electronics_col" geom2="right_hip_servo_col" condim="1" />
+    <pair geom1="electronics_col" geom2="right_thigh_col" condim="1" />
+    <pair geom1="electronics_col" geom2="right_shin_col" condim="1" />
+    <pair geom1="electronics_col" geom2="right_ankle_servo_col" condim="1" />
+    <pair geom1="electronics_col" geom2="right_sole_col" condim="1" />
+    <pair geom1="floor" geom2="left_sole_col" condim="3" friction=".8 .8 .005 .0001 .0001" />
+    <pair geom1="floor" geom2="right_sole_col" condim="3" friction=".8 .8 .005 .0001 .0001" />
+  </contact>
+  <actuator>
+    <position name="J01_right_hip_yaw" joint="J01_right_hip_yaw" ctrlrange="-1.57079632679 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J02_right_hip_roll" joint="J02_right_hip_roll" ctrlrange="-1.57079632679 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J03_right_hip_pitch" joint="J03_right_hip_pitch" ctrlrange="-1.57079632679 2.14675497995" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J04_right_knee_pitch" joint="J04_right_knee_pitch" ctrlrange="-1.57079632679 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J05_right_ankle_pitch" joint="J05_right_ankle_pitch" ctrlrange="-1.57079632679 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J06_right_ankle_roll" joint="J06_right_ankle_roll" ctrlrange="-1.57079632679 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J07_left_hip_yaw" joint="J07_left_hip_yaw" ctrlrange="-1.57079632679 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J08_left_hip_roll" joint="J08_left_hip_roll" ctrlrange="-1.57079632679 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J09_left_hip_pitch" joint="J09_left_hip_pitch" ctrlrange="-2.14675497995 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J10_left_knee_pitch" joint="J10_left_knee_pitch" ctrlrange="-1.57079632679 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J11_left_ankle_pitch" joint="J11_left_ankle_pitch" ctrlrange="-1.57079632679 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J12_left_ankle_roll" joint="J12_left_ankle_roll" ctrlrange="-1.57079632679 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+    <position name="J13_torso_yaw" joint="J13_torso_yaw" ctrlrange="-1.57079632679 1.57079632679" kp="12" kv=".7" forcerange="-.9 .9" />
+  </actuator>
+</mujoco>
