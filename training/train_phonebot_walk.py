@@ -75,9 +75,10 @@ def train(env, args):
     if args.num_eval_envs is not None:
         cfg["num_eval_envs"] = args.num_eval_envs
     if args.smoke:  # tiny run: only checks that PPO compiles and runs on this env
-        cfg.update(num_envs=64, batch_size=64, num_minibatches=4, unroll_length=10,
-                   num_timesteps=2 * 64 * 10 * 4, num_evals=2, episode_length=50,
-                   num_eval_envs=16, num_resets_per_eval=1)
+        n = args.num_envs
+        cfg.update(batch_size=n, num_minibatches=4, unroll_length=10,
+                   num_timesteps=2 * n * 10 * 4, num_evals=2, episode_length=50,
+                   num_eval_envs=args.num_eval_envs or min(16, n), num_resets_per_eval=1)
     args.out.mkdir(parents=True, exist_ok=True)
     # Saved next to the checkpoints so eval/export rebuild the same env (home key, push range).
     (args.out / "env_config.json").write_text(env._config.to_json_best_effort(indent=2))
@@ -174,7 +175,7 @@ def main():
         return
     if args.out is None:
         parser.error("train needs --out")
-    args.num_envs = (args.num_envs or [2048])[0]
+    args.num_envs = (args.num_envs or [64 if args.smoke else 2048])[0]
     if not args.curriculum:
         train(make_env(args.push_max), args)
         return
