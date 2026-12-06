@@ -2,7 +2,7 @@
 
 ## 去 Sim Lim Tower 时核对
 
-去的是 **Sim Lim Tower，10 Jalan Besar**。可以先问做创客器件和工具的 Continental Electronics（B1-24/25）或 Kuriosity。店面可核实，**C018 和对应适配板的货架库存待问**。Rella 的本地网店列过 S$20 的拆封未用 C018，可拿来比价。 [Continental](https://continental.sg/contact/) · [Kuriosity](https://kuriosity.sg/) · [Rella C018](https://store.rella.im/products/feetech-st-3215)
+去的是 **Sim Lim Tower，10 Jalan Besar**。Kuriosity 在 **#03-49**，网站列有 7.4 V 的 C001/C044 和 S$22 的 URT-2 总线板。**12 V C018 的货架库存待问**。如果店员推荐 URT-2，带上样机核对 TTL 三芯口、供电端子，最好请店员现场读位置。Continental Electronics（B1-24/25）可问接头、线材和电源。Rella 本地网店列过 S$20 的拆封未用 C018，可拿来比价。 [Kuriosity 门店](https://kuriosity.sg/pages/contact-us) · [URT-2](https://kuriosity.sg/products/feetech-serial-bus-servo-driver) · [店内舵机型号](https://kuriosity.sg/products/feetech-st3215-c001-c044-servo) · [Continental](https://continental.sg/contact/) · [Rella C018](https://store.rella.im/products/feetech-st-3215)
 
 | 优先级 | 项目 | 当场核对 |
 |---|---|---|
