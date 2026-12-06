@@ -59,7 +59,7 @@ class WalkPolicy:
 
 
 def xl430(q, qd, qacc, target, p=XL430):
-    """Same equations as PhoneBotWalk._xl430 (paper Eq. 1-5)."""
+    """Same equations as PhoneBotWalk._servo_torque (paper Eq. 1-5)."""
     err = target - q
     kp = np.where(qacc * err < 0, p["rho"] * p["kp"], p["kp"])
     tau_m = kp * err - (p["kd_min"] + p["kd"]) * qd

@@ -22,16 +22,19 @@ import jax
 import jax.numpy as jp
 import numpy as np
 
-from phonebot_walk_env import PhoneBotWalk, default_config
+from phonebot_walk_env import PhoneBotWalk, VARIANTS, config_for_variant
 
 
 def check(env, n=8, seconds=2.0):
-    """Zero action = hold the home pose with the XL430 model. Should stand."""
+    """Batch the environment and check the home pose under zero actions."""
+    print(f"Checking {env._variant}: {env.mj_model.nu} motors, {env.action_size} actions", flush=True)
     reset = jax.jit(jax.vmap(env.reset))
     step = jax.jit(jax.vmap(env.step))
     state = reset(jax.random.split(jax.random.PRNGKey(0), n))
     print(f"obs: state {state.obs['state'].shape}, privileged {state.obs['privileged_state'].shape}")
-    assert state.obs["state"].shape[-1] == 52 and state.obs["privileged_state"].shape[-1] == 120
+    n_joints = env.mj_model.nu
+    assert state.obs["state"].shape[-1] == 13 + 3 * n_joints
+    assert state.obs["privileged_state"].shape[-1] == 42 + 6 * n_joints
     zero = jp.zeros((n, env.action_size))
     dones, heights, rewards = [], [], []
     t0 = time.time()
@@ -46,7 +49,7 @@ def check(env, n=8, seconds=2.0):
     print(f"ran {seconds:g} s in {time.time() - t0:.1f} s (incl. compile)")
     print(f"done any: {dones.any(axis=0)}")
     print(f"height start {heights[0].round(3)} end {heights[-1].round(3)}")
-    print(f"max |tau| at end per robot: {tau.max(axis=1).round(3)} N m (tau_max 0.93)")
+    print(f"max |tau| at end per robot: {tau.max(axis=1).round(3)} N m")
     print(f"mean reward per step: {np.mean(rewards):.4f}")
     terms = {k: float(np.mean(v)) for k, v in state.metrics.items() if k.startswith("reward/")}
     print("last-step weighted terms:", {k[7:]: round(v, 3) for k, v in terms.items() if abs(v) > 1e-4})
@@ -69,6 +72,8 @@ def train(env, args):
     network = partial(networks.make_ppo_networks, **cfg.pop("network_factory"))
     cfg.update(num_envs=args.num_envs, num_timesteps=args.steps, num_evals=args.num_evals,
                episode_length=env._config.episode_length)
+    if args.num_eval_envs is not None:
+        cfg["num_eval_envs"] = args.num_eval_envs
     if args.smoke:  # tiny run: only checks that PPO compiles and runs on this env
         cfg.update(num_envs=64, batch_size=64, num_minibatches=4, unroll_length=10,
                    num_timesteps=2 * 64 * 10 * 4, num_evals=2, episode_length=50,
@@ -77,7 +82,7 @@ def train(env, args):
     # Saved next to the checkpoints so eval/export rebuild the same env (home key, push range).
     (args.out / "env_config.json").write_text(env._config.to_json_best_effort(indent=2))
     pc = env._config.push_config
-    print(f"PhoneBot walk: {cfg['num_envs']} envs, {cfg['num_timesteps']:,} steps -> {args.out}\n"
+    print(f"PhoneBot {env._variant}: {cfg['num_envs']} envs, {cfg['num_timesteps']:,} steps -> {args.out}\n"
           f"  home key '{env._config.home_key}', pushes {pc.magnitude_range} m/s every {pc.interval_range} s",
           flush=True)
     print({k: v for k, v in cfg.items() if not callable(v)}, flush=True)
@@ -108,7 +113,9 @@ def train(env, args):
     if args.mirror:  # paper Sec. IV-C, see brax_ppo_mirror.py and phonebot_mirror.py
         import brax_ppo_mirror as ppo
         import phonebot_mirror
-        cfg.update(mirror_obs_fn=phonebot_mirror.mirror_obs, mirror_action_fn=phonebot_mirror.mirror_action)
+        obs_fn, action_fn = (phonebot_mirror.reduced_mirror() if env.mj_model.nu == 8 else
+                             (phonebot_mirror.mirror_obs, phonebot_mirror.mirror_action))
+        cfg.update(mirror_obs_fn=obs_fn, mirror_action_fn=action_fn)
         (args.out / "MIRROR").write_text("trained with sagittal mirror augmentation, behaviour "
                                          f"log-prob '{ppo.MIRROR_BEHAVIOUR}' (brax_ppo_mirror.py)\n")
         print("  sagittal mirroring ON: each SGD batch = real + mirrored samples", flush=True)
@@ -121,6 +128,8 @@ def train(env, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("mode", choices=["check", "train"])
+    parser.add_argument("--variant", choices=VARIANTS, default="xl430-13",
+                        help="13-axis baseline or fixed-joint 8-axis model with the selected servos")
     parser.add_argument("--num-envs", type=int, nargs="+", default=None)
     parser.add_argument("--steps", type=int, default=100_000_000,
                         help="v0 plateaued after ~60M; v1's bigger pushes may need longer")
@@ -128,6 +137,7 @@ def main():
                         help="each eval takes ~5 min (128 envs x 1000 steps); v0's 16 evals were "
                              "~84 of its 92 minutes, the training itself ~8. Judge runs afterwards "
                              "with eval_berkeley_ref.py instead.")
+    parser.add_argument("--num-eval-envs", type=int, help="reduce concurrent eval episodes on a slower machine")
     parser.add_argument("--push-max", type=float, default=None,
                         help="upper end of the push range in m/s (default from the env config, 1.0)")
     parser.add_argument("--curriculum", type=float, nargs="+", default=None, metavar="PUSH_MAX",
@@ -142,12 +152,12 @@ def main():
                              "min_feet_lateral follows as 0.065 - 2 * M")
     parser.add_argument("--min-feet-lateral", type=float, default=None, metavar="M",
                         help="v5b: override the feet_distance floor (applied after --sole-trim)")
-    parser.add_argument("--no-clock", action="store_true", help="v3-style fixed gait clock (13 actions)")
+    parser.add_argument("--no-clock", action="store_true", help="fixed gait clock with only joint actions")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--smoke", action="store_true", help="train mode only: a 1-minute pipeline test")
     args = parser.parse_args()
     def make_env(push_max):
-        config = default_config()
+        config = config_for_variant(args.variant)
         if args.sole_trim is not None:
             config.sole_trim = args.sole_trim
             config.reward_config.min_feet_lateral = 0.065 - 2 * args.sole_trim

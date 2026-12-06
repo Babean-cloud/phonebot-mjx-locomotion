@@ -88,6 +88,13 @@ python -B training/view_phonebot_walk.py training/policies/walk-v5c-wide-s2-102M
 
 The viewer has velocity sliders and push buttons; Ctrl + right-drag pushes the robot with the mouse.
 
+### Eight-actuator experiment
+
+Use `--variant xl430-8` or `--variant sts3215-8` for flat-ground forward walking
+with fixed torso yaw, hip yaw and ankle roll. The STS3215-C018 actuator parameters
+are provisional until bench measurement. The [Chinese field checklist and headless
+training guide](docs/phonebot_8axis_zh.md) includes a short Ubuntu run and evaluation.
+
 ## Status and next steps
 
 - [x] Simulation model, servo model, walking, mirror PPO, push-recovery study
