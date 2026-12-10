@@ -862,11 +862,8 @@ def train(
 
     epoch_training_time = time.time() - t
     training_walltime += epoch_training_time
-    sps = (
-        num_training_steps_per_epoch
-        * env_step_per_training_step
-        * max(num_resets_per_eval, 1)
-    ) / epoch_training_time
+    # This timer covers one training_epoch; the caller repeats it between evaluations.
+    sps = num_training_steps_per_epoch * env_step_per_training_step / epoch_training_time
     metrics = {
         'training/sps': sps,
         'training/walltime': training_walltime,

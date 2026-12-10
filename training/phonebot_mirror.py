@@ -22,7 +22,7 @@ JOINT_PERM = np.array(list(range(6, 12)) + list(range(0, 6)) + [12])  # J01..J06
 JOINT_SIGN = -np.ones(13)
 
 
-def _obs_perm_sign():
+def _obs_perm_sign(joint_perm=JOINT_PERM, joint_sign=JOINT_SIGN):
     perm, sign = [], []
 
     def block(p, s, offset):
@@ -32,10 +32,11 @@ def _obs_perm_sign():
     block([0, 1, 2], [-1, 1, -1], 0)          # gyro (axial)
     block([0, 1, 2], [1, -1, 1], 3)           # gravity (polar)
     block([0, 1, 2], [1, -1, -1], 6)          # command
-    for offset in (9, 22, 35):                # q - home, qd, last action
-        block(JOINT_PERM, JOINT_SIGN, offset)
-    block([1, 0], [1, 1], 48)                 # cos phase: swap R/L
-    block([1, 0], [1, 1], 50)                 # sin phase: swap R/L
+    n = len(joint_perm)
+    for offset in (9, 9 + n, 9 + 2 * n):     # q - home, qd, last action
+        block(joint_perm, joint_sign, offset)
+    block([1, 0], [1, 1], 9 + 3 * n)         # cos phase: swap R/L
+    block([1, 0], [1, 1], 11 + 3 * n)        # sin phase: swap R/L
     return np.asarray(perm), np.asarray(sign, float)
 
 
@@ -59,6 +60,24 @@ def mirror_action(v):
         return mirror_joints(v)
     assert v.shape[-1] == 14, v.shape
     return np.concatenate([mirror_joints(v[..., :13]), v[..., 13:]], axis=-1) if isinstance(v, np.ndarray)         else _jnp().concatenate([mirror_joints(v[..., :13]), v[..., 13:]], axis=-1)
+
+
+def reduced_mirror():
+    """Mirror actions and actor observations for J02-J05 / J08-J11."""
+    perm = np.array([4, 5, 6, 7, 0, 1, 2, 3])
+    obs_perm, obs_sign = _obs_perm_sign(perm, -np.ones(8))
+
+    def mirror_reduced_obs(obs):
+        return obs[..., obs_perm] * obs_sign
+
+    def mirror_reduced_action(action):
+        assert action.shape[-1] in (8, 9), action.shape
+        if action.shape[-1] == 8:
+            return -action[..., perm]
+        concatenate = np.concatenate if isinstance(action, np.ndarray) else _jnp().concatenate
+        return concatenate([-action[..., perm], action[..., 8:]], axis=-1)
+
+    return mirror_reduced_obs, mirror_reduced_action
 
 
 def _jnp():

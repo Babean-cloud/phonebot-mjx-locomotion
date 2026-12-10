@@ -60,6 +60,11 @@ from mujoco_playground._src import mjx_env
 from phonebot_walk_numpy import trim_soles
 
 WALK_MODEL = Path(__file__).resolve().parents[1] / "mjcf" / "phonebot_walk.xml"
+REDUCED_WALK_MODEL = WALK_MODEL.with_name("phonebot_walk_8.xml")
+PB8_MODEL = WALK_MODEL.with_name("pb8_walk.xml")  # redesigned body, mjcf/build_pb8.py (12-10)
+PB8_DIRECT_MODEL = WALK_MODEL.with_name("pb8_direct_walk.xml")  # ablation: servos at the joints
+PB8_NARROW_MODEL = WALK_MODEL.with_name("pb8_narrow_walk.xml")  # ablation: official hip spacing
+VARIANTS = ("xl430-13", "xl430-8", "sts3215-8", "xl430-8-push", "pb8-xl430", "pb8-direct", "pb8-narrow")
 SOLE_SITES = ("right_sole", "left_sole")  # right first, same as J01-J06 before J07-J12
 
 
@@ -125,6 +130,51 @@ def default_config() -> config_dict.ConfigDict:
     )
 
 
+def config_for_variant(variant: str) -> config_dict.ConfigDict:
+    if variant not in VARIANTS:
+        raise ValueError(f"unknown PhoneBot variant: {variant}")
+    c = default_config()
+    c.variant = variant
+    if variant == "xl430-13":
+        return c
+
+    if variant in ("xl430-8-push", "pb8-xl430", "pb8-direct", "pb8-narrow"):
+        # 12-10 body comparison: same XL430 model, task and rewards; only the body differs.
+        # xl430-8-push = official body with 5 joints locked (as xl430-8), pb8-xl430 = the
+        # redesign. No hip yaw, so no turning; sideways commands are possible via hip roll.
+        c.lin_vel_x = [-0.2, 0.4]
+        c.lin_vel_y = [-0.2, 0.2]
+        c.ang_vel_yaw = [0.0, 0.0]
+        c.push_config.magnitude_range = [0.1, 1.0]  # as v1-v5c
+        c.sole_trim = 0.0
+        if variant == "xl430-8-push":
+            c.reward_config.min_feet_lateral = 0.08  # v5c: full 6 cm soles touch at 0.06
+        else:
+            c.reward_config.min_feet_lateral = 0.07  # 5 cm soles touch at 0.05, same margin
+            c.min_height = 0.12  # root stands at 0.225 m (official body: 0.2825, limit 0.15)
+        return c
+
+    # First milestone: stop and walk forwards on flat ground without hip yaw.
+    c.lin_vel_x = [0.15, 0.35]
+    c.lin_vel_y = [0.0, 0.0]
+    c.ang_vel_yaw = [0.0, 0.0]
+    c.reward_config.min_feet_lateral = 0.08
+    c.push_config.magnitude_range = [0.0, 0.20]
+    if variant == "sts3215-8":
+        # C018's published 45 RPM at 12 V sets the nominal no-load speed.
+        # Other coefficients are conservative priors for training, pending bench data.
+        c.servo = config_dict.create(
+            kp=4.0, kd=0.0, kd_min=0.16, rho=1.0,
+            tau_max=0.80, v_taper=1.6, v_max=4.71, tau_residual=0.04, tau_brake=1.15,
+            offset=0.03, backlash=[0.005, 0.035], backlash_alpha=0.1, max_delay_steps=1,
+        )
+        c.randomize.kp = [0.7, 1.3]
+        c.randomize.tau = [0.70, 1.20]
+        c.randomize.breakpoints = [0.85, 1.10]
+        c.randomize.rho = [1.0, 1.5]
+    return c
+
+
 def config_for_checkpoint(checkpoint) -> config_dict.ConfigDict:
     """Env config a run was trained with: <run dir>/env_config.json, written by
     train_phonebot_walk.py. Runs without it are v0 (pushes 0.1-0.4, home_v0)."""
@@ -142,7 +192,20 @@ def config_for_checkpoint(checkpoint) -> config_dict.ConfigDict:
 class PhoneBotWalk(mjx_env.MjxEnv):
     def __init__(self, config: config_dict.ConfigDict = default_config(), config_overrides=None):
         super().__init__(config, config_overrides)
-        self._mj_model = mujoco.MjModel.from_xml_path(str(WALK_MODEL))
+        self._variant = self._config.get("variant", "xl430-13")
+        if self._variant not in VARIANTS:
+            raise ValueError(f"unknown PhoneBot variant: {self._variant}")
+        self._reduced = self._variant != "xl430-13"
+        self._servo = self._config.get("servo", self._config.xl430)
+        self._max_delay_steps = int(self._servo.get("max_delay_steps", 0))
+        if self._max_delay_steps not in (0, 1):
+            raise ValueError("max_delay_steps must be 0 or 1")
+        self._mj_model = mujoco.MjModel.from_xml_path(self.xml_path)
+        if self._variant in ("xl430-8", "xl430-8-push"):
+            # Restore the actuator and joint limits from the full XL430 model.
+            self._mj_model.actuator_ctrllimited[:] = True
+            self._mj_model.jnt_actfrclimited[1:] = True
+            self._mj_model.jnt_actfrcrange[1:] = [-1.4, 1.4]
         # v5: narrower soles (inner edge only); runs before v5 have no key -> 0
         trim_soles(self._mj_model, float(self._config.get("sole_trim", 0.0)))
         self._mj_model.opt.timestep = self.sim_dt
@@ -152,14 +215,17 @@ class PhoneBotWalk(mjx_env.MjxEnv):
         m = self._mj_model
 
         joints = m.actuator_trnid[:, 0]
-        self._nj = m.nu  # 13 joints; the action may carry one more entry (clock, v4)
+        self._nj = m.nu
         cc = self._config.get("clock_control")
         self._clock = bool(cc is not None and cc.enable)
         self._clock_max = float(cc.max_rate) if self._clock else 1.0
         self._qadr = jp.asarray(m.jnt_qposadr[joints])
         self._dadr = jp.asarray(m.jnt_dofadr[joints])
         names = [m.joint(j).name for j in joints]
-        assert names[0].startswith("J01") and names[12].startswith("J13"), names
+        expected = ("J02", "J03", "J04", "J05", "J08", "J09", "J10", "J11") if self._reduced else (
+            "J01", "J02", "J03", "J04", "J05", "J06", "J07", "J08", "J09", "J10", "J11", "J12", "J13"
+        )
+        assert tuple(name.split("_")[0] for name in names) == expected, names
         self._init_q = jp.asarray(m.keyframe(self._config.home_key).qpos)
         self._home = self._init_q[self._qadr]
         lowers, uppers = m.jnt_range[joints].T
@@ -173,10 +239,9 @@ class PhoneBotWalk(mjx_env.MjxEnv):
 
         self._hip_roll = idx("hip_roll")
         self._knee = idx("knee")
-        weights = np.ones(13)
+        weights = np.ones(self._nj)
         weights[np.asarray(idx("hip_pitch", "knee", "ankle_pitch"))] = 0.5
         self._pose_weights = jp.asarray(weights)
-        # Sagittal-mirror permutation (for later): swap legs, keep torso.
         self._root = m.body("root").id
         self._imu = m.site("imu").id
         self._feet = np.array([m.site(s).id for s in SOLE_SITES])
@@ -190,7 +255,13 @@ class PhoneBotWalk(mjx_env.MjxEnv):
     # --- accessors -------------------------------------------------------------
     @property
     def xml_path(self) -> str:
-        return str(WALK_MODEL)
+        if self._variant == "pb8-xl430":
+            return str(PB8_MODEL)
+        if self._variant == "pb8-direct":
+            return str(PB8_DIRECT_MODEL)
+        if self._variant == "pb8-narrow":
+            return str(PB8_NARROW_MODEL)
+        return str(REDUCED_WALK_MODEL if self._reduced else WALK_MODEL)
 
     @property
     def action_size(self) -> int:
@@ -216,8 +287,8 @@ class PhoneBotWalk(mjx_env.MjxEnv):
     def get_upvector(self, data):
         return self._sensor(data, "upvector")
 
-    # --- XL430 actuator model (paper Eq. 1-5) ------------------------------------
-    def _xl430(self, q, qd, qacc, target, p):
+    # --- Speed-dependent position-servo model (PhoneBot paper Eq. 1-5) -----------
+    def _servo_torque(self, q, qd, qacc, target, p):
         err = target - q
         kp = jp.where(qacc * err < 0, p["rho"] * p["kp"], p["kp"])  # back-driven: stiffer
         tau_m = kp * err - (p["kd_min"] + p["kd"]) * qd
@@ -236,7 +307,7 @@ class PhoneBotWalk(mjx_env.MjxEnv):
         def substep(carry, _):
             data, _, _ = carry
             q, qd, qacc = data.qpos[self._qadr], data.qvel[self._dadr], data.qacc[self._dadr]
-            tau, limit = self._xl430(q, qd, qacc, target, p)
+            tau, limit = self._servo_torque(q, qd, qacc, target, p)
             data = mjx.step(self._mjx_model, data.replace(ctrl=tau))
             return (data, tau, limit), None
 
@@ -257,7 +328,7 @@ class PhoneBotWalk(mjx_env.MjxEnv):
 
     def _sample_episode(self, rng):
         """Everything that changes per episode (reset() and the in-step auto-reset)."""
-        c, x, r = self._config, self._config.xl430, self._config.randomize
+        c, x, r = self._config, self._servo, self._config.randomize
         keys = jax.random.split(rng, 10)
         n = self._nj
 
@@ -268,13 +339,14 @@ class PhoneBotWalk(mjx_env.MjxEnv):
         kp, tau, brk, rho = (factor(keys[i], rr) for i, rr in enumerate((r.kp, r.tau, r.breakpoints, r.rho)))
         actuator = {
             "kp": x.kp * kp, "kd": x.kd * kp, "kd_min": x.kd_min * brk, "rho": x.rho * rho,
-            "tau_max": x.tau_max * tau, "tau_residual": x.tau_residual * tau, "tau_brake": x.tau_brake * jp.ones(n),
+            "tau_max": x.tau_max * tau, "tau_residual": x.tau_residual * tau,
+            "tau_brake": x.tau_brake * (tau if self._variant == "sts3215-8" else jp.ones(n)),
             "v_taper": x.v_taper * brk, "v_max": x.v_max * brk,
         }
         gait_freq = jax.random.uniform(keys[4], minval=c.gait_frequency[0], maxval=c.gait_frequency[1])
         push_interval = jax.random.uniform(keys[5], minval=c.push_config.interval_range[0],
                                            maxval=c.push_config.interval_range[1])
-        return {
+        info = {
             "command": self._sample_command(keys[6]),
             "actuator": actuator,
             "offset": jax.random.uniform(keys[7], (n,), minval=-x.offset, maxval=x.offset),
@@ -291,6 +363,10 @@ class PhoneBotWalk(mjx_env.MjxEnv):
             "last_contact": jp.zeros(2, dtype=bool),
             "swing_peak": jp.zeros(2),
         }
+        if self._max_delay_steps:
+            delayed = jax.random.bernoulli(keys[9], 0.5) & r.enable
+            info.update(delayed=delayed, last_target=self._home)
+        return info
 
     # --- reset / step --------------------------------------------------------------
     def reset(self, rng: jax.Array) -> mjx_env.State:
@@ -331,7 +407,11 @@ class PhoneBotWalk(mjx_env.MjxEnv):
         clock = action[self._nj] if self._clock else jp.zeros(())
         target = self._home + joint_act * self._config.action_scale + info["offset"]
         target = jp.clip(target, self._lowers, self._uppers)
-        data, tau, limit = self._physics(data, target, info["actuator"])
+        applied = target
+        if self._max_delay_steps:
+            applied = jp.where(info["delayed"], info["last_target"], target)
+            info["last_target"] = target
+        data, tau, limit = self._physics(data, applied, info["actuator"])
         info["tau"] = tau
 
         contact = data.sensordata[self._contact_adr] > 0
@@ -402,7 +482,7 @@ class PhoneBotWalk(mjx_env.MjxEnv):
         q = data.qpos[self._qadr]
         qd = data.qvel[self._dadr]
         # Encoder backlash (Eq. 6): load-dependent shift of the measured angle.
-        q_seen = q + 0.5 * info["backlash"] * jp.tanh(info["tau"] / self._config.xl430.backlash_alpha)
+        q_seen = q + 0.5 * info["backlash"] * jp.tanh(info["tau"] / self._servo.backlash_alpha)
         phase = jp.where(self._moving(info["command"]), info["phase"], jp.pi)
         state = jp.hstack([
             noisy(gyro, keys[0], nc.scales.gyro),                 # 3
