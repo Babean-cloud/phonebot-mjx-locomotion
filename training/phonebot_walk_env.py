@@ -61,7 +61,10 @@ from phonebot_walk_numpy import trim_soles
 
 WALK_MODEL = Path(__file__).resolve().parents[1] / "mjcf" / "phonebot_walk.xml"
 REDUCED_WALK_MODEL = WALK_MODEL.with_name("phonebot_walk_8.xml")
-VARIANTS = ("xl430-13", "xl430-8", "sts3215-8")
+PB8_MODEL = WALK_MODEL.with_name("pb8_walk.xml")  # redesigned body, mjcf/build_pb8.py (12-10)
+PB8_DIRECT_MODEL = WALK_MODEL.with_name("pb8_direct_walk.xml")  # ablation: servos at the joints
+PB8_NARROW_MODEL = WALK_MODEL.with_name("pb8_narrow_walk.xml")  # ablation: official hip spacing
+VARIANTS = ("xl430-13", "xl430-8", "sts3215-8", "xl430-8-push", "pb8-xl430", "pb8-direct", "pb8-narrow")
 SOLE_SITES = ("right_sole", "left_sole")  # right first, same as J01-J06 before J07-J12
 
 
@@ -135,6 +138,22 @@ def config_for_variant(variant: str) -> config_dict.ConfigDict:
     if variant == "xl430-13":
         return c
 
+    if variant in ("xl430-8-push", "pb8-xl430", "pb8-direct", "pb8-narrow"):
+        # 12-10 body comparison: same XL430 model, task and rewards; only the body differs.
+        # xl430-8-push = official body with 5 joints locked (as xl430-8), pb8-xl430 = the
+        # redesign. No hip yaw, so no turning; sideways commands are possible via hip roll.
+        c.lin_vel_x = [-0.2, 0.4]
+        c.lin_vel_y = [-0.2, 0.2]
+        c.ang_vel_yaw = [0.0, 0.0]
+        c.push_config.magnitude_range = [0.1, 1.0]  # as v1-v5c
+        c.sole_trim = 0.0
+        if variant == "xl430-8-push":
+            c.reward_config.min_feet_lateral = 0.08  # v5c: full 6 cm soles touch at 0.06
+        else:
+            c.reward_config.min_feet_lateral = 0.07  # 5 cm soles touch at 0.05, same margin
+            c.min_height = 0.12  # root stands at 0.225 m (official body: 0.2825, limit 0.15)
+        return c
+
     # First milestone: stop and walk forwards on flat ground without hip yaw.
     c.lin_vel_x = [0.15, 0.35]
     c.lin_vel_y = [0.0, 0.0]
@@ -182,7 +201,7 @@ class PhoneBotWalk(mjx_env.MjxEnv):
         if self._max_delay_steps not in (0, 1):
             raise ValueError("max_delay_steps must be 0 or 1")
         self._mj_model = mujoco.MjModel.from_xml_path(self.xml_path)
-        if self._variant == "xl430-8":
+        if self._variant in ("xl430-8", "xl430-8-push"):
             # Restore the actuator and joint limits from the full XL430 model.
             self._mj_model.actuator_ctrllimited[:] = True
             self._mj_model.jnt_actfrclimited[1:] = True
@@ -236,6 +255,12 @@ class PhoneBotWalk(mjx_env.MjxEnv):
     # --- accessors -------------------------------------------------------------
     @property
     def xml_path(self) -> str:
+        if self._variant == "pb8-xl430":
+            return str(PB8_MODEL)
+        if self._variant == "pb8-direct":
+            return str(PB8_DIRECT_MODEL)
+        if self._variant == "pb8-narrow":
+            return str(PB8_NARROW_MODEL)
         return str(REDUCED_WALK_MODEL if self._reduced else WALK_MODEL)
 
     @property
