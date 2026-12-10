@@ -8,7 +8,7 @@ The MIT [LICENSE](LICENSE) covers the original code in this repository only. It 
 
 - Source: PhoneBot by Ruochen Hou, Quanyou Wang, Daniel Koh and Dennis W. Hong (UCLA RoMeLa), <https://phonebot.dev>. Paper: *PhoneBot: A Low-Cost Open Humanoid Robot Platform Reusing Smartphones*, arXiv:2610.08737.
 - License: [Creative Commons Attribution-NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (as stated on phonebot.dev, checked 2026-10-29).
-- Files derived from it: `urdf/phonebot.urdf`, `meshes/*.stl`, and the generated models `mjcf/*.xml`.
+- Files derived from it: `urdf/phonebot.urdf`, `meshes/*.stl`, and the generated models `mjcf/*.xml`, except `mjcf/pb8_*.xml`. The PB8 body is built from primitive shapes by `mjcf/build_pb8.py` and does not use the PhoneBot design files; it is covered by the MIT license.
 - Changes made: exported from the official assembly via Onshape, renamed and re-oriented the 13 joints (J01–J13), added simplified collision boxes, an estimated mass distribution (1.722 kg), actuator, sensor and keyframe definitions for MuJoCo. The official STEP assembly and BOM are not redistributed here; get them from phonebot.dev.
 - These files may not be used for commercial purposes.
 

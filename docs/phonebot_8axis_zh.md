@@ -1,19 +1,4 @@
-# PhoneBot 八轴版与飞特 C018 台架
-
-## 去 Sim Lim Tower 时核对
-
-去的是 **Sim Lim Tower，10 Jalan Besar**。Kuriosity 在 **#03-49**，网站列有 7.4 V 的 C001/C044 和 S$22 的 URT-2 总线板。**12 V C018 的货架库存待问**。如果店员推荐 URT-2，带上样机核对 TTL 三芯口、供电端子，最好请店员现场读位置。Continental Electronics（B1-24/25）可问接头、线材和电源。Rella 本地网店列过 S$20 的拆封未用 C018，可拿来比价。 [Kuriosity 门店](https://kuriosity.sg/pages/contact-us) · [URT-2](https://kuriosity.sg/products/feetech-serial-bus-servo-driver) · [店内舵机型号](https://kuriosity.sg/products/feetech-st3215-c001-c044-servo) · [Continental](https://continental.sg/contact/) · [Rella C018](https://store.rella.im/products/feetech-st-3215)
-
-| 优先级 | 项目 | 当场核对 |
-|---|---|---|
-| 台架必需 | **飞特 STS3215 / ST-3215-C018 × 1** | 看铭牌或盒子确认 **C018、12 V、30 kgf·cm**。问一颗和八颗的价格、库存与交期。常见的 7.4 V C001 是另一版。 |
-| 台架必需 | **Waveshare Bus Servo Adapter (A)，SKU 25514**，或明示支持飞特 ST/STS 的 USB 总线板 | 带 USB 数据线，确认能读位置和改 ID，有独立供电端子。普通 PWM 舵机板不适用。 |
-| 台架必需 | **5264-3P 舵机线**，原装线加一根备用延长线 | 核对两端插头和 GND / VCC / DATA 的顺序。拍一张接口和铭牌照。 |
-| 优先借 | **12 V 可调限流台式电源** | 单颗希望可供约 3 A，接板子端子或 5.5 × 2.1 mm DC 口。实验室有现成的就直接借。 |
-| 机械试装 | **25T 舵盘、对侧支撑、安装螺丝** | 问随舵机附带哪些，看看 25T 舵盘和对侧支撑能否单买。带原版打印支架或尺寸图比较轴心、宽度和孔距。 |
-| 可以先看价 | 电源开关、保险座、分电和线材 | 给整机供电做准备。八颗的线束、分电和保护等测过负载电流后再定。 |
-
-给店员看的型号 **“Feetech STS3215, C018, 12 V serial-bus servo, with a USB ST/SC bus adapter and a matching 3-pin cable.”** [飞特规格书](https://www.feetech.cn/Data/feetechrc/upload/file/20240507/6385067068652648096680943.pdf) · [适配板说明](https://docs.waveshare.com/Bus_Servo_Adapter_A)
+# PhoneBot 八轴版与飞特 C018 舵机模型
 
 ## 仿真模型
 
